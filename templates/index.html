@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار السلوكيات والعلاقات المهنية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #0ea5e9;
+            --secondary: #14b8a6;
+            --card: #ffffff;
+            --text: #334155;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e0f2fe 100%);
+            color: var(--text);
+            margin: 0; padding: 20px; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .container {
+            width: 100%; max-width: 780px; background: var(--card);
+            border-radius: 20px; padding: 35px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            border-top: 6px solid var(--accent);
+        }
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { color: var(--primary); font-size: 24px; margin: 0 0 8px 0; }
+        .header p { color: #64748b; font-size: 14px; margin: 0; }
+
+        .step { display: none; animation: fadeIn 0.4s ease; }
+        .step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; color: var(--primary); }
+        input[type="text"], input[type="email"] {
+            width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0;
+            border-radius: 10px; font-size: 15px; transition: 0.3s;
+        }
+        input:focus { outline: none; border-color: var(--accent); }
+
+        .gender-group { display: flex; gap: 15px; }
+        .gender-option {
+            flex: 1; text-align: center; padding: 12px; border: 2px solid #e2e8f0;
+            border-radius: 10px; cursor: pointer; font-weight: 700; transition: 0.3s;
+        }
+        .gender-option.selected { border-color: var(--accent); background: #f0f9ff; color: var(--accent); }
+
+        .progress-container { width: 100%; background: #e2e8f0; height: 8px; border-radius: 10px; margin-bottom: 22px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--secondary)); width: 0%; transition: 0.4s; }
+
+        .badge {
+            display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px;
+            font-weight: 700; margin-bottom: 10px; color: white;
+        }
+        .badge-t1 { background: var(--accent); }
+        .badge-t2 { background: var(--secondary); }
+        .hint { font-size: 13px; color: #0f766e; background: #ccfbf1; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px; font-weight: 600; }
+        .question-title { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 18px; line-height: 1.6; }
+
+        .options { display: grid; gap: 10px; }
+        .option-btn {
+            text-align: right; padding: 14px 18px; border: 2px solid #e2e8f0;
+            border-radius: 12px; background: white; cursor: pointer; font-size: 14.5px;
+            transition: 0.2s; display: flex; align-items: center; gap: 12px; font-weight: 600; width: 100%;
+        }
+        .option-btn:hover { border-color: var(--accent); background: #f8fafc; }
+        .option-btn.selected { border-color: var(--secondary); background: #f0fdfa; color: #0f766e; }
+        .option-letter {
+            width: 30px; height: 30px; border-radius: 8px; background: #f1f5f9;
+            color: var(--primary); font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .option-btn.selected .option-letter { background: var(--secondary); color: white; }
+
+        .btn-primary {
+            width: 100%; padding: 14px; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 16px;
+        }
+        .btn-primary:hover { opacity: 0.92; transform: translateY(-2px); }
+        .btn-next { background: linear-gradient(135deg, var(--secondary), #0d9488); }
+
+        .transition-box {
+            text-align: center; padding: 30px 20px; border-radius: 16px;
+            background: #f0f9ff; border: 2px solid #bae6fd; margin: 15px 0;
+        }
+        .transition-box h2 { color: var(--primary); margin: 0 0 10px 0; }
+        .transition-box p { color: #475569; font-size: 15px; margin: 0 0 20px 0; }
+
+        .result-box {
+            padding: 20px; border-radius: 15px; background: #f8fafc;
+            border: 2px dashed var(--secondary); margin: 15px 0;
+        }
+        .result-item { background: white; padding: 14px; border-radius: 12px; margin: 10px 0; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
+        .result-item h3 { margin: 0 0 6px 0; font-size: 14px; color: #64748b; }
+        .result-item p { margin: 0; font-size: 16px; font-weight: 800; color: var(--primary); }
+
+        .skill-bar-row { margin-bottom: 12px; }
+        .skill-bar-header { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 4px; color: var(--primary); }
+        .skill-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+        .skill-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--secondary)); }
+
+        .admin-footer {
+            text-align: center; margin-top: 25px; padding-top: 15px; border-top: 1px solid #e2e8f0;
+            display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+        }
+        .admin-btn {
+            display: inline-block; padding: 8px 18px; background: var(--primary); color: white;
+            text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>السلوكيات والعلاقات المهنية</h1>
+        <p>تقييم تفاعلي لبيئة العمل المثالية وتحليل نسب الكفاءات الشخصية</p>
+    </div>
+
+    <!-- Step 1: المعلومات الشخصية -->
+    <div id="step-info" class="step active">
+        <div class="form-group">
+            <label>الاسم العائلي</label>
+            <input type="text" id="nom" placeholder="أدخل اسمك العائلي" required>
+        </div>
+        <div class="form-group">
+            <label>الاسم الشخصي</label>
+            <input type="text" id="prenom" placeholder="أدخل اسمك الشخصي" required>
+        </div>
+        <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="email" placeholder="example@email.com" required dir="ltr" style="text-align: right;">
+        </div>
+        <div class="form-group">
+            <label>الجنس</label>
+            <div class="gender-group">
+                <div class="gender-option" onclick="selectGender('ذكر', this)">ذكر</div>
+                <div class="gender-option" onclick="selectGender('أنثى', this)">أنثى</div>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="startTest1()">ابدأ الاختبار الأول (بيئة العمل)</button>
+    </div>
+
+    <!-- Step 2: الاختبار الأول -->
+    <div id="step-test1" class="step">
+        <div class="progress-container">
+            <div id="progress-t1" class="progress-bar"></div>
+        </div>
+        <div id="q-container-t1"></div>
+    </div>
+
+    <!-- Step 3: شاشة الفصل -->
+    <div id="step-transition" class="step">
+        <div class="transition-box">
+            <h2>✅ أحسنت! لقد أنهيت الاختبار الأول</h2>
+            <p>الآن ستنتقل إلى <strong>الاختبار الثاني: الكفاءات المهنية (Soft Skills)</strong>.<br>
+            يمكنك اختيار <strong>أكثر من جواب واحد</strong> في كل وضعية.</p>
+            <button class="btn-primary btn-next" onclick="startTest2()">الانتقال إلى الاختبار الثاني ←</button>
+        </div>
+    </div>
+
+    <!-- Step 4: الاختبار الثاني -->
+    <div id="step-test2" class="step">
+        <div class="progress-container">
+            <div id="progress-t2" class="progress-bar"></div>
+        </div>
+        <div id="q-container-t2"></div>
+    </div>
+
+    <!-- Step 5: النتيجة -->
+    <div id="step-result" class="step">
+        <div class="result-box">
+            <h2 style="color: var(--secondary); margin: 0 0 12px 0; text-align: center;">شكراً لمشاركتك! 🎉</h2>
+            <div class="result-item">
+                <h3>الاختبار 1: بيئة العمل المثالية لك</h3>
+                <p id="res-t1">...</p>
+            </div>
+            <div class="result-item">
+                <h3>✅ نقطة القوة (أعلى كفاءة لديك):</h3>
+                <p id="res-top-skill" style="color: #166534;">...</p>
+            </div>
+            <div class="result-item">
+                <h3>⚠️ نقطة الضعف (كفاءة تحتاج للتطوير):</h3>
+                <p id="res-weak-skill" style="color: #b45309;">...</p>
+            </div>
+            <div class="result-item">
+                <h3>📊 النسبة المئوية لكل كفاءة مهنية:</h3>
+                <div id="res-bars" style="margin-top: 12px;"></div>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="location.reload()">مشارك جديد</button>
+    </div>
+
+    <div class="admin-footer">
+        <a href="/result" class="admin-btn" style="background: #14b8a6;">🔍 مشاهدة نتيجتي السابقة</a>
+        <a href="/login" class="admin-btn">🔒 فضاء المشرف (Admin)</a>
+    </div>
+</div>
+
+<script>
+    let selectedGender = '';
+    let q1Index = 0;
+    let q2Index = 0;
+    let test1Answers = [];
+    let currentMultiSelections = [];
+
+    const SKILLS = {
+        C: "التواصل والإقناع (Communication)",
+        L: "القيادة والتأطير (Leadership)",
+        T: "العمل الجماعي (Travail d'équipe)",
+        O: "التنظيم وإدارة الوقت (Gestion du temps)",
+        P: "حل المشاكل (Résolution de problèmes)",
+        A: "التكيف والذكاء العاطفي (Adaptabilité)"
+    };
+
+    let skillScores = {};
+    Object.values(SKILLS).forEach(s => skillScores[s] = 0);
+
+    const test1Questions = [
+        { q: "أين تشعر أنك أكثر إنتاجية لإنجاز مهمة مهمة؟", opts: [{k:'A', t:"عن بُعد من منزلي دون تنقل"}, {k:'B', t:"في مكتب خاص وهادئ بمفردي"}, {k:'C', t:"وسط جماعة أو في مكان عام حيوي"}] },
+        { q: "كيف تفضل التواصل أثناء العمل؟", opts: [{k:'A', t:"عبر البريد الإلكتروني ومكالمات الفيديو عن بُعد"}, {k:'B', t:"العمل بهدوء في مكتبي مع تواصل محدود ومباشر"}, {k:'C', t:"التفاعل المستمر والمباشر وسط الفريق أو الجمهور"}] },
+        { q: "ما الذي يحفزك أكثر في يومك المهني؟", opts: [{k:'A', t:"حرية العمل عن بُعد وتنظيم وقتي من المنزل"}, {k:'B', t:"التركيز التام والانفراد في مكتبي الخاص"}, {k:'C', t:"الحيوية والتواصل الدائم مع الناس والجماعة"}] },
+        { q: "كيف تفضل أن تكون اجتماعات العمل؟", opts: [{k:'A', t:"أونلاين عن بُعد (Zoom / Teams)"}, {k:'B', t:"اجتماع سريع وهادئ في مكتب مغلق"}, {k:'C', t:"نقاش جماعي مفتوح في فضاء عام أو مقهى"}] },
+        { q: "ما هو أسلوب المتابعة والإشراف الذي يناسبك؟", opts: [{k:'A', t:"استقلالية كاملة عن بُعد والتركيز على النتيجة"}, {k:'B', t:"أداء مهامي بهدوء بمفردي داخل مكتبي"}, {k:'C', t:"تفاعل دائم وتبادل أفكار وسط جماعة"}] },
+        { q: "مساحة العمل المثالية بالنسبة لك هي:", opts: [{k:'A', t:"ركن خاص ومريح في منزلي"}, {k:'B', t:"مكتب مغلق وهادئ داخل الشركة بمفردي"}, {k:'C', t:"فضاء عمل مشترك (Coworking) أو مكان عام"}] },
+        { q: "عندما تواجه ضغطاً في العمل، أين تفضل أن تكون؟", opts: [{k:'A', t:"في بيتي حيث أتحكم في راحتي وبيئتي"}, {k:'B', t:"لوحدي في مكتب هادئ لأركز بدون إزعاج"}, {k:'C', t:"محاطاً بزملائي أو في مكان حيوي يعطيني طاقة"}] },
+        { q: "في وقت الاستراحة، كيف تفضل قضاء وقتك؟", opts: [{k:'A', t:"أخذ قسط من الراحة بهدوء في منزلي"}, {k:'B', t:"البقاء في مكتبي وتناول قهوتي بمفردي"}, {k:'C', t:"الخروج مع الجماعة أو الدردشة في مكان عام"}] },
+        { q: "عندما تحتاج للابتكار وطرح أفكار جديدة:", opts: [{k:'A', t:"أفكر بهدوء أثناء العمل عن بُعد"}, {k:'B', t:"أنعزل في مكتبي الخاص لأرتب أفكاري"}, {k:'C', t:"أشارك في جلسة عصف ذهني مع الجماعة"}] },
+        { q: "رؤيتك لطبيعة العمل المستقبلية هي:", opts: [{k:'A', t:"العمل عن بُعد بنسبة 100%"}, {k:'B', t:"العمل المستقل داخل مكتب هادئ"}, {k:'C', t:"العمل الجماعي في فضاءات مفتوحة وعامة"}] }
+    ];
+
+    const test2Situations = [
+        { q: "وضعية: مشروع جماعي متأخر عن موعد التسليم والفريق مرتبك، ما هي التصرفات التي ستقوم بها؟", opts: [
+            {s:'L', t:"أوزع المهام بوضوح وأقود الفريق لتجاوز الأزمة"},
+            {s:'O', t:"أضع جدولاً زمنياً سريعاً لترتيب الأولويات"},
+            {s:'T', t:"أتطوع لمساعدة الزملاء المتأخرين في مهامهم"},
+            {s:'P', t:"أحلل سبب التأخر وأقترح حلاً عملياً فورياً"},
+            {s:'C', t:"أتواصل مع المسؤول لشرح الوضعية والاتفاق على موعد واقعي"},
+            {s:'A', t:"أحافظ على هدوئي وأطمئن الفريق لتفادي التوتر"}
+        ]},
+        { q: "وضعية: زبون أو أستاذ غير راضٍ عن عمل قدمته وبدأ يتحدث بعصبية، كيف تتصرف؟", opts: [
+            {s:'C', t:"أستمع له جيداً ثم أشرح موقفي بهدوء لإقناعه"},
+            {s:'A', t:"أتحكم في أعصابي وأتفهم غضبه لامتصاص التوتر"},
+            {s:'P', t:"أعرض عليه بدائل وحلول عملية لإرضائه"},
+            {s:'L', t:"أتحمل المسؤولية كاملة وأعده بمعالجة المشكل"},
+            {s:'O', t:"أدون ملاحظاته بدقة لتفادي تكرار الخطأ مستقبلاً"}
+        ]},
+        { q: "وضعية: طُلب منك تقديم عرض (Presentation) أمام جمهور كبير في آخر لحظة:", opts: [
+            {s:'C', t:"أستخدم لغة جسدي ونبرة صوتي لجذب انتباههم"},
+            {s:'A', t:"أتعامل مع المفاجأة بهدوء وثقة بالنفس"},
+            {s:'O', t:"أنظم أفكاري في نقاط رئيسية سريعة قبل البدء"},
+            {s:'L', t:"أتخذ زمام المبادرة وأحمس الحضور للمشاركة"},
+            {s:'T', t:"أستعين بزميل لمراجعة النقاط الأساسية بسرعة قبل الصعود"}
+        ]},
+        { q: "وضعية: وقع خلاف حاد بين اثنين من زملائك حول طريقة إنجاز العمل:", opts: [
+            {s:'T', t:"أذكرهم بالهدف المشترك وأشجعهم على التعاون"},
+            {s:'C', t:"أفتح حواراً صريحاً بينهما لتقريب وجهات النظر"},
+            {s:'A', t:"أحافظ على الحياد وأستمع لكلا الطرفين بتعاطف"},
+            {s:'P', t:"أبحث عن حل وسط يرضي الطرفين عملياً"},
+            {s:'L', t:"أتدخل بحزم لوقف التوتر وضبط سير العمل"}
+        ]},
+        { q: "وضعية: تغيرت قواعد أو أدوات العمل فجأة دون سابق إنذار:", opts: [
+            {s:'A', t:"أتقبل التغيير بإيجابية وأتأقلم معه بسرعة"},
+            {s:'P', t:"أتعلم الطريقة الجديدة بسرعة لتفادي الأخطاء"},
+            {s:'T', t:"أتعاون مع زملائي لنتعلم جميعاً الأداة الجديدة"},
+            {s:'O', t:"أعيد تنظيم مهامي اليومية لتناسب التغيير"},
+            {s:'C', t:"أطرح أسئلة واضحة على الإدارة لفهم كل التفاصيل"}
+        ]},
+        { q: "وضعية: لديك 5 مهام مهمة كلها يجب تسليمها في نفس اليوم:", opts: [
+            {s:'O', t:"أرتبها من الأكثر استعجالاً وأعمل بتركيز"},
+            {s:'L', t:"أطلب تفويض بعض المهام البسيطة لزملاء آخرين"},
+            {s:'P', t:"أبتكر طريقة مختصرة وذكية لإنجازها بسرعة"},
+            {s:'A', t:"أبقى هادئاً تحت الضغط ولا أسمح للتوتر بإيقافي"},
+            {s:'T', t:"أنسق مع الفريق لتقاسم المجهود وإنهاء العمل في وقته"}
+        ]},
+        { q: "وضعية: لاحظت أن زميلاً جديداً يجد صعوبة في الاندماج في الفريق:", opts: [
+            {s:'T', t:"أرحب به وأشركه معي في المهام اليومية"},
+            {s:'C', t:"أشرح له طريقة العمل بأسلوب واضح وودود"},
+            {s:'L', t:"أقدم له التوجيهات والنصائح ليطور مستواه"},
+            {s:'A', t:"أشجعه وأراعي مشاعره في أيامه الأولى"}
+        ]},
+        { q: "وضعية: اكتشفت خطأ تقنياً كبيراً قبل ساعات قليلة من التسليم النهائي:", opts: [
+            {s:'P', t:"أبدأ فوراً في تشخيص المشكل وإصلاحه بدقة"},
+            {s:'L', t:"أخبر الفريق وأوجههم لإصلاحه بسرعة"},
+            {s:'O', t:"أعيد توزيع الوقت المتبقي للتركيز على الإصلاح"},
+            {s:'C', t:"أبلغ المسؤول بشفافية وأشرح خطة التصحيح"},
+            {s:'T', t:"أطلب دعم زميل مختص لتصحيح الخطأ معاً"}
+        ]},
+        { q: "وضعية: في اجتماع فريق، لا أحد يقدم أفكاراً جديدة والجميع صامت:", opts: [
+            {s:'L', t:"آخذ المبادرة وأطرح رؤية تحفز النقاش"},
+            {s:'C', t:"أطرح أسئلة ذكية تفتح باب الحوار"},
+            {s:'T', t:"أشجع كل شخص على مشاركة رأيه دون خوف"},
+            {s:'P', t:"أقترح حلولاً إبداعية وغير تقليدية"},
+            {s:'A', t:"أخلق جواً مريحاً يزيل التردد عند الزملاء"}
+        ]},
+        { q: "وضعية: وصلت إلى مرحلة لا تعرف فيها كيف تكمل مهمة معقدة:", opts: [
+            {s:'P', t:"أبحث عن مصادر وتجارب جديدة لإيجاد الحل"},
+            {s:'C', t:"أسأل أهل الخبرة بوضوح لتوضيح النقطة الغامضة"},
+            {s:'T', t:"أشارك المشكل مع فريقي لنفكر فيه معاً"},
+            {s:'O', t:"أقسم المهمة لأجزاء صغيرة يسهل فهمها"},
+            {s:'A', t:"أقبل أنني أحتاج للمساعدة دون حرج أو إحباط"}
+        ]}
+    ];
+
+    function selectGender(g, el) {
+        selectedGender = g;
+        document.querySelectorAll('.gender-option').forEach(opt => opt.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    function showStep(id) {
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startTest1() {
+        const nom = document.getElementById('nom').value.trim();
+        const prenom = document.getElementById('prenom').value.trim();
+        const email = document.getElementById('email').value.trim();
+        if (!nom || !prenom || !email || !selectedGender) {
+            alert("المرجو ملء جميع الخانات واختيار الجنس.");
+            return;
+        }
+        showStep('step-test1');
+        renderQ1();
+    }
+
+    function renderQ1() {
+        const item = test1Questions[q1Index];
+        document.getElementById('progress-t1').style.width = ((q1Index / test1Questions.length) * 100) + '%';
+        const optionsHtml = item.opts.map((opt, idx) =>
+            `<button class="option-btn" onclick="answerQ1('${opt.k}')"><span class="option-letter">${idx + 1}</span> ${opt.t}</button>`
+        ).join('');
+
+        document.getElementById('q-container-t1').innerHTML = `
+            <span class="badge badge-t1">الاختبار 1: بيئة العمل (${q1Index + 1}/${test1Questions.length})</span>
+            <div class="question-title">${item.q}</div>
+            <div class="options">${optionsHtml}</div>
+        `;
+    }
+
+    function answerQ1(val) {
+        test1Answers.push(val);
+        q1Index++;
+        if (q1Index < test1Questions.length) {
+            renderQ1();
+        } else {
+            showStep('step-transition');
+        }
+    }
+
+    function startTest2() {
+        showStep('step-test2');
+        renderQ2();
+    }
+
+    function renderQ2() {
+        currentMultiSelections = [];
+        const item = test2Situations[q2Index];
+        document.getElementById('progress-t2').style.width = ((q2Index / test2Situations.length) * 100) + '%';
+
+        const optionsHtml = item.opts.map(opt =>
+            `<button class="option-btn" onclick="toggleMulti('${opt.s}', this)"><span class="option-letter">✓</span> ${opt.t}</button>`
+        ).join('');
+
+        const nextBtnText = (q2Index === test2Situations.length - 1) ? 'إظهار النتيجة النهائية 🎉' : 'السؤال التالي ←';
+
+        document.getElementById('q-container-t2').innerHTML = `
+            <span class="badge badge-t2">الاختبار 2: وضعيات الكفاءات (${q2Index + 1}/${test2Situations.length})</span><br>
+            <div class="hint">💡 يمكنك اختيار أكثر من جواب واحد في هذا السؤال</div>
+            <div class="question-title">${item.q}</div>
+            <div class="options">${optionsHtml}</div>
+            <button class="btn-primary btn-next" onclick="confirmMulti()">${nextBtnText}</button>
+        `;
+    }
+
+    function toggleMulti(code, btnEl) {
+        if (btnEl.classList.contains('selected')) {
+            btnEl.classList.remove('selected');
+            currentMultiSelections = currentMultiSelections.filter(c => c !== code);
+        } else {
+            btnEl.classList.add('selected');
+            currentMultiSelections.push(code);
+        }
+    }
+
+    function confirmMulti() {
+        if (currentMultiSelections.length === 0) {
+            alert("المرجو اختيار جواب واحد على الأقل قبل المتابعة.");
+            return;
+        }
+        currentMultiSelections.forEach(code => {
+            const skillName = SKILLS[code];
+            skillScores[skillName] = (skillScores[skillName] || 0) + 1;
+        });
+        q2Index++;
+        if (q2Index < test2Situations.length) {
+            renderQ2();
+        } else {
+            document.getElementById('progress-t2').style.width = '100%';
+            submitResults();
+        }
+    }
+
+    async function submitResults() {
+        const payload = {
+            nom: document.getElementById('nom').value.trim(),
+            prenom: document.getElementById('prenom').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            genre: selectedGender,
+            test1: test1Answers,
+            skill_scores: skillScores
+        };
+
+        const res = await fetch('/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        document.getElementById('res-t1').innerText = data.test1_result;
+        document.getElementById('res-top-skill').innerText = `${data.top_skill} (${data.skill_percentages[data.top_skill]}%)`;
+        document.getElementById('res-weak-skill').innerText = `${data.weak_skill} (${data.skill_percentages[data.weak_skill]}%)`;
+
+        const barsHtml = Object.entries(data.skill_percentages).map(([skill, pct]) => `
+            <div class="skill-bar-row">
+                <div class="skill-bar-header"><span>${skill}</span><span>${pct}%</span></div>
+                <div class="skill-track"><div class="skill-fill" style="width:${pct}%"></div></div>
+            </div>
+        `).join('');
+        document.getElementById('res-bars').innerHTML = barsHtml;
+
+        showStep('step-result');
+    }
+</script>
+</body>
+</html>
