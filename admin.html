@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لوحة التحكم - نتائج الاختبارات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #0ea5e9;
+            --secondary: #14b8a6;
+            --femme: #ec4899;
+            --homme: #3b82f6;
+            --bg: #f8fafc;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--bg); color: #334155; margin: 0; padding: 30px; }
+        .container { max-width: 1200px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .header h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .btn-back { background: var(--primary); color: white; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 700; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); border-right: 5px solid var(--accent); }
+        .stat-card.homme { border-right-color: var(--homme); }
+        .stat-card.femme { border-right-color: var(--femme); }
+        .stat-card h3 { margin: 0; font-size: 14px; color: #64748b; }
+        .stat-card p { margin: 8px 0 0 0; font-size: 32px; font-weight: 800; color: var(--primary); }
+
+        .section-title { font-size: 18px; color: var(--primary); margin: 25px 0 15px 0; font-weight: 800; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 25px; margin-bottom: 30px; }
+        .chart-card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
+        .chart-card h2 { margin-top: 0; font-size: 17px; color: var(--primary); margin-bottom: 15px; text-align: center; }
+        .pie-wrapper { max-width: 340px; margin: auto; }
+
+        .table-card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); overflow-x: auto; margin-top: 25px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: right; padding: 12px 15px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f1f5f9; color: var(--primary); font-weight: 700; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; color: white; }
+        .badge-h { background: var(--homme); }
+        .badge-f { background: var(--femme); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📊 لوحة تحكم المشرف — الإحصائيات الشاملة</h1>
+        <div style="display: flex; gap: 10px;">
+            <a href="/" class="btn-back" style="background: #0ea5e9;">← العودة للاختبار</a>
+            <a href="/logout" class="btn-back" style="background: #ef4444;">تسجيل الخروج</a>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><h3>مجموع المشاركين</h3><p>{{ total }}</p></div>
+        <div class="stat-card homme"><h3>الذكور</h3><p>{{ hommes }}</p></div>
+        <div class="stat-card femme"><h3>الإناث</h3><p>{{ femmes }}</p></div>
+    </div>
+
+    <div class="section-title">1. الاختبار الأول: بيئة العمل (3 اختيارات)</div>
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h2>النسبة المئوية العامة (%)</h2>
+            <div class="pie-wrapper"><canvas id="pieTest1"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h2>المقارنة حسب الجنس (ذكور vs إناث)</h2>
+            <canvas id="barTest1"></canvas>
+        </div>
+    </div>
+
+    <div class="section-title">2. الاختبار الثاني: الكفاءات المهنية (متوسط النسب المئوية %)</div>
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h2>التوزيع العام للكفاءات (%)</h2>
+            <div class="pie-wrapper"><canvas id="pieTest2"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h2>متوسط نسبة كل كفاءة (الكل / ذكور / إناث)</h2>
+            <canvas id="barSkills" height="180"></canvas>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <h2 style="margin-top:0; color: var(--primary);">لائحة الإجابات المسجلة</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم الكامل</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>الجنس</th>
+                    <th>بيئة العمل</th>
+                    <th>نقطة القوة</th>
+                    <th>نقطة الضعف</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td><strong>{{ r.nom }} {{ r.prenom }}</strong></td>
+                    <td dir="ltr" style="text-align: right;">{{ r.email }}</td>
+                    <td><span class="badge {{ 'badge-h' if r.genre == 'ذكر' else 'badge-f' }}">{{ r.genre }}</span></td>
+                    <td>{{ r.test1_profile }}</td>
+                    <td style="color:#166534; font-weight:700;">{{ r.top_skill }}</td>
+                    <td style="color:#b45309; font-weight:700;">{{ r.weak_skill }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script id="stats-data" type="application/json">
+    {
+        "t1": {{ t1_stats | tojson }},
+        "t1_totals": {{ t1_totals | tojson }},
+        "avg_skills": {{ avg_skills | tojson }}
+    }
+</script>
+
+<script>
+    const rawData = JSON.parse(document.getElementById('stats-data').textContent);
+
+    // مبيان دائري للتيست 1
+    const t1Labels = Object.keys(rawData.t1_totals);
+    const t1Vals = Object.values(rawData.t1_totals);
+    const t1Sum = t1Vals.reduce((a, b) => a + b, 0);
+
+    new Chart(document.getElementById('pieTest1'), {
+        type: 'doughnut',
+        data: {
+            labels: t1Labels,
+            datasets: [{
+                data: t1Vals,
+                backgroundColor: ['#0ea5e9', '#14b8a6', '#f59e0b'],
+                borderWidth: 2, borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            const pct = t1Sum > 0 ? ((ctx.raw / t1Sum) * 100).toFixed(1) : 0;
+                            return ` ${ctx.raw} مشارك (${pct}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // مبيان أعمدة للتيست 1 (ذكور vs إناث)
+    new Chart(document.getElementById('barTest1'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(rawData.t1),
+            datasets: [
+                { label: 'ذكور', data: Object.keys(rawData.t1).map(l => rawData.t1[l]['ذكر']), backgroundColor: '#3b82f6', borderRadius: 6 },
+                { label: 'إناث', data: Object.keys(rawData.t1).map(l => rawData.t1[l]['أنثى']), backgroundColor: '#ec4899', borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    const skillLabels = Object.keys(rawData.avg_skills);
+
+    // مبيان دائري للتيست 2 (التوزيع العام للكفاءات)
+    new Chart(document.getElementById('pieTest2'), {
+        type: 'doughnut',
+        data: {
+            labels: skillLabels,
+            datasets: [{
+                data: skillLabels.map(s => rawData.avg_skills[s].total),
+                backgroundColor: ['#0ea5e9', '#14b8a6', '#f59e0b', '#6366f1', '#ef4444', '#8b5cf6'],
+                borderWidth: 2, borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ${ctx.label}: ${ctx.raw}%`
+                    }
+                }
+            }
+        }
+    });
+
+    // مبيان أعمدة لمتوسط نسب الكفاءات (%) للكل / ذكور / إناث
+    new Chart(document.getElementById('barSkills'), {
+        type: 'bar',
+        data: {
+            labels: skillLabels,
+            datasets: [
+                { label: 'الكروب كامل (%)', data: skillLabels.map(s => rawData.avg_skills[s].total), backgroundColor: '#14b8a6', borderRadius: 6 },
+                { label: 'الذكور (%)', data: skillLabels.map(s => rawData.avg_skills[s]['ذكر']), backgroundColor: '#3b82f6', borderRadius: 6 },
+                { label: 'الإناث (%)', data: skillLabels.map(s => rawData.avg_skills[s]['أنثى']), backgroundColor: '#ec4899', borderRadius: 6 }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${ctx.raw}%` }
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
